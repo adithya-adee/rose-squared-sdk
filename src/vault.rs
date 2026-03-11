@@ -1,5 +1,3 @@
-// src/vault.rs
-//
 // PrivacyVault — The high-level API.
 //
 // This is the only type frontend developers need to interact with.
