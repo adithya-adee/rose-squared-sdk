@@ -1,0 +1,11 @@
+{
+  "name": "rose-squared-web-example",
+  "version": "0.1.0",
+  "scripts": {
+    "build": "wasm-pack build --target web --features wasm",
+    "start": "es-dev-server --node-resolve --watch"
+  },
+  "devDependencies": {
+    "es-dev-server": "^2.1.0"
+  }
+}
