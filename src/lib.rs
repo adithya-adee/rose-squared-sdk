@@ -37,6 +37,10 @@ pub mod error;
 /// High-level PrivacyVault API.
 pub mod vault;
 
+// Conditionally compile the wasm module.
+#[cfg(feature = "wasm")]
+pub mod wasm;
+
 // Re-export the primary entry point.
 pub use vault::PrivacyVault;
 pub use error::VaultError;
