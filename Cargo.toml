@@ -17,6 +17,8 @@ wasm     = ["wasm-bindgen", "js-sys", "web-sys", "getrandom/js"]
 
 # ── core dependencies ───────────────────────────────────────────────────────────
 [dependencies]
+serde-wasm-bindgen = "0.5"
+wasm-bindgen-futures = "0.4"
 
 # --- Crypto primitives (audited, no_std-capable) ---
 aes-gcm   = { version = "0.10", default-features = false, features = ["aes", "alloc", "getrandom"] }
@@ -36,7 +38,7 @@ serde       = { version = "1",    features = ["derive"] }
 bincode     = { version = "1.3"  }
 
 # --- UUID for document identifiers ---
-uuid = { version = "1",  features = ["v4", "serde"] }
+uuid = { version = "1",  features = ["v4", "serde", "js"] }
 
 # --- Error handling ---
 thiserror = "1"
@@ -50,15 +52,18 @@ js-sys       = { version = "0.3", optional = true }
 version  = "0.3"
 optional = true
 features = [
-  "IdbFactory", "IdbDatabase", "IdbTransaction",
-  "IdbObjectStore", "IdbRequest", "IdbOpenDbRequest",
+  "DomStringList",
+  "IdbFactory", "IdbDatabase", "IdbTransaction", "IdbTransactionMode",
+  "IdbObjectStore", "IdbRequest", "IdbOpenDbRequest", "IdbVersionChangeEvent",
   "Window", "WorkerGlobalScope",
 ]
 
 # ── dev dependencies ────────────────────────────────────────────────────────────
 [dev-dependencies]
-tokio      = { version = "1", features = ["rt", "macros"] }
+tokio      = { version = "1", features = ["rt-multi-thread", "macros"] }
 hex        = "0.4"
+rusqlite   = { version = "0.29", features = ["bundled"] }
+
 
 # ── WASM optimisation profile ───────────────────────────────────────────────────
 [profile.release]

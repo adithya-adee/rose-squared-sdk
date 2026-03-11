@@ -32,6 +32,10 @@ pub enum VaultError {
     #[error("I/O error: {0}")]
     Io(#[from] std::io::Error),
 
+    /// Error from the underlying storage backend.
+    #[error("Storage error: {0}")]
+    StorageError(String),
+
     /// Error during bincode serialization/deserialization.
     #[error("Serialization error: {0}")]
     Serialization(#[from] bincode::Error),
