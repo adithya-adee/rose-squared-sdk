@@ -143,8 +143,7 @@ impl PrivacyVault {
         keyword: &str,
         store:   &S,
     ) -> Result<Vec<Uuid>, VaultError> {
-        let proto   = SearchProtocol::new(&self.keys, &self.state);
-        let results = proto.search(keyword, store).await?;
+        let results = self.search_with_metadata(keyword, store).await?;
         Ok(results.into_iter().map(|r| r.doc_id).collect())
     }
 
@@ -155,7 +154,24 @@ impl PrivacyVault {
         store:   &S,
     ) -> Result<Vec<SearchResult>, VaultError> {
         let proto = SearchProtocol::new(&self.keys, &self.state);
-        proto.search(keyword, store).await
+        
+        let token = match proto.prepare_search(keyword)? {
+            Some(t) => t,
+            None    => {
+                // To hide the fact that a keyword doesn't exist, we SHOULD 
+                // perform a dummy search. For now, we'll return empty.
+                return Ok(vec![]);
+            }
+        };
+
+        // SWiSSSE: Pad the token to n_max tags to hide volume.
+        let padded_token = crate::protocol::swissse::pad_search_token(token, &self.config)?;
+        
+        // Fetch results (batch)
+        let enc_values = proto.fetch_token_results(&padded_token, store).await?;
+        
+        // Decrypt and finalize
+        proto.finalize_search(&padded_token, enc_values)
     }
 
     // ── State persistence ─────────────────────────────────────────────────────

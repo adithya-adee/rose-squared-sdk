@@ -76,8 +76,27 @@ impl IndexedDbStore {
 
 async fn future_from_request(request: IdbRequest) -> Result<JsValue, VaultError> {
     let promise = Promise::new(&mut |resolve, reject| {
-        request.set_onsuccess(Some(&resolve));
-        request.set_onerror(Some(&reject));
+        let onsuccess = Closure::wrap(Box::new(move |event: web_sys::Event| {
+            if let Some(target) = event.target() {
+                if let Ok(req) = target.dyn_into::<IdbRequest>() {
+                    if let Ok(res) = req.result() {
+                        let _ = resolve.call1(&JsValue::NULL, &res);
+                        return;
+                    }
+                }
+            }
+            let _ = resolve.call1(&JsValue::NULL, &JsValue::NULL);
+        }) as Box<dyn FnMut(web_sys::Event)>);
+
+        let onerror = Closure::wrap(Box::new(move |event: web_sys::Event| {
+            let _ = reject.call1(&JsValue::NULL, &event.into());
+        }) as Box<dyn FnMut(web_sys::Event)>);
+
+        request.set_onsuccess(Some(onsuccess.as_ref().unchecked_ref()));
+        request.set_onerror(Some(onerror.as_ref().unchecked_ref()));
+
+        onsuccess.forget();
+        onerror.forget();
     });
     JsFuture::from(promise).await
         .map_err(|e| VaultError::StorageError(format!("{:?}", e)))

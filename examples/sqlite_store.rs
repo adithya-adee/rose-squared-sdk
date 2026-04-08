@@ -36,6 +36,9 @@ impl SqliteStore {
 #[async_trait(?Send)]
 impl EncryptedStore for SqliteStore {
     async fn get(&self, tag: &Tag) -> Result<Option<EncValue>, VaultError> {
+        let tag_hex = hex::encode(&tag.0);
+        // Silently log to show the blind nature of the store
+        // println!(" [DEBUG] Storage search for tag: {}...", &tag_hex[..16]);
         let conn = self.conn.lock().unwrap();
         conn
             .query_row("SELECT val FROM edb WHERE tag = ?1", params![&tag.0], |row| {
@@ -65,9 +68,22 @@ impl EncryptedStore for SqliteStore {
     }
 
     async fn get_batch(&self, tags: &[Tag]) -> Result<Vec<Option<EncValue>>, VaultError> {
+        println!(" [Storage] Batch fetching {} tags (Real + SWiSSSE Padding)...", tags.len());
+        for (i, tag) in tags.iter().enumerate().take(3) {
+             println!("    -> Target Tag[{}]: {}...", i, hex::encode(&tag.0)[..16].to_string());
+        }
+        if tags.len() > 3 { println!("    -> ... (and {} more)", tags.len() - 3); }
+
         let mut out = Vec::with_capacity(tags.len());
         for tag in tags {
-            out.push(self.get(tag).await?);
+            let conn = self.conn.lock().unwrap();
+            let res = conn
+                .query_row("SELECT val FROM edb WHERE tag = ?1", params![&tag.0], |row| {
+                    row.get(0).map(|v: Vec<u8>| EncValue(v))
+                })
+                .optional()
+                .map_err(|e: rusqlite::Error| VaultError::StorageError(e.to_string()))?;
+            out.push(res);
         }
         Ok(out)
     }
@@ -104,7 +120,7 @@ impl EncryptedStore for SqliteStore {
 async fn main() -> Result<(), Box<dyn Error>> {
     let store = SqliteStore::new()?;
     let salt = [0u8; 16]; // In a real app, generate this once and store it.
-    let mut vault = PrivacyVault::new("password", &salt, VolumeConfig::default())?;
+    let mut vault = PrivacyVault::new("password", &salt, VolumeConfig { n_max: 8 })?;
 
     let doc_id1 = Uuid::new_v4();
     let keywords1 = ["hello", "world"];

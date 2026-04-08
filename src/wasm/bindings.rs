@@ -49,6 +49,14 @@ impl WasmVault {
         Ok(serde_wasm_bindgen::to_value(&result_strs)?)
     }
 
+    pub async fn delete_document(&mut self, keyword: &str, doc_id: &str) -> Result<(), JsValue> {
+        let doc_uuid = Uuid::parse_str(doc_id).map_err(|e| format!("Invalid UUID: {}", e))?;
+        self.vault
+            .delete_document(keyword, doc_uuid, &self.store)
+            .await
+            .map_err(to_js_error)
+    }
+
     pub fn export_state(&self) -> Result<Vec<u8>, JsValue> {
         self.vault.export_state().map_err(to_js_error)
     }
