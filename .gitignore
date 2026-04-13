@@ -6,3 +6,7 @@ pkg
 
 # Documentation files (keep PDF only)
 *.docx
+
+# AI
+.qwen
+ai-docs
