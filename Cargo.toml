@@ -2,8 +2,14 @@
 name    = "rose-squared-sdk"
 version = "0.1.0"
 edition = "2021"
-description = "Privacy-preserving search SDK: RO(SE)² + SWiSSSE, compiled to WASM"
+description = "Privacy-preserving encrypted search SDK implementing the SWiSSSE protocol with forward/backward security and volume-hiding, compilable to WebAssembly"
 license = "MIT"
+authors = ["Adithya <github.com/adithya-adee>"]
+repository = "https://github.com/adithya-adee/rose-squared-sdk"
+documentation = "https://docs.rs/rose-squared-sdk"
+readme = "README.md"
+keywords = ["privacy", "searchable-encryption", "wasm", "cryptography", "zero-knowledge"]
+categories = ["cryptography", "wasm", "data-structures"]
 
 # ── build targets ──────────────────────────────────────────────────────────────
 [lib]

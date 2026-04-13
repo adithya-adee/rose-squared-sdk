@@ -3,3 +3,6 @@ Cargo.lock
 implementation-plan.md
 node_modules
 pkg
+
+# Documentation files (keep PDF only)
+*.docx
