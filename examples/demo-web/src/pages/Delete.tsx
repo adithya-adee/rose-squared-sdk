@@ -25,20 +25,32 @@ export function Delete() {
     try {
       const stats = await vault.deleteDocument(docId, keyword);
       
-      setLogs(prev => [
-        ...prev, 
-        `[WASM] delete_document() completed in ${stats.time_ms.toFixed(2)}ms`,
-        `[WASM] Doc ${docId} evicted from state.`,
-        `[WASM] Epoch bumped for keyword "${keyword}".`,
-        `[WASM] Type-II Security: Orphaned/Removed ${stats.tags_removed} old tags.`,
-        `[WASM] Re-encrypted & Added ${stats.tags_added} surviving tags.`,
-        "[WASM] Atomic update committed to IndexedDbStore."
-      ]);
+      if (stats.tags_removed === 0 && stats.tags_added === 0) {
+        setLogs(prev => [
+          ...prev, 
+          `[WASM] delete_document() completed in ${stats.time_ms.toFixed(2)}ms`,
+          `[WASM] Document ID ${docId} not found under keyword "${keyword}".`,
+          `[WASM] No epoch bump required. State remains intact.`
+        ]);
+        toast.info("Document Not Found", {
+          description: "No matching tags were found under this keyword to delete.",
+        });
+      } else {
+        setLogs(prev => [
+          ...prev, 
+          `[WASM] delete_document() completed in ${stats.time_ms.toFixed(2)}ms`,
+          `[WASM] Doc ${docId} evicted from state.`,
+          `[WASM] Epoch bumped for keyword "${keyword}".`,
+          `[WASM] Type-II Security: Orphaned/Removed ${stats.tags_removed} old tags.`,
+          `[WASM] Re-encrypted & Added ${stats.tags_added} surviving tags.`,
+          "[WASM] Atomic update committed to IndexedDbStore."
+        ]);
+        toast.success("Document Securely Deleted", {
+          description: "The epoch has been bumped and old tags orphaned.",
+        });
+      }
       
-      toast.success("Document Securely Deleted", {
-        description: "The epoch has been bumped and old tags orphaned.",
-      });
-      console.log(`[ROSE-SDK] delete_document(${docId}, ${keyword})`);
+      console.log(`[ROSE-SDK] delete_document(${docId}, ${keyword}) ->`, stats);
       setDocId("");
       setKeyword("");
     } catch (e) {
