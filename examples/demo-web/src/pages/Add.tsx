@@ -29,23 +29,23 @@ export function Add() {
     }
     
     setIsSynthesizing(true);
-    setLogs(["[WASM] Initializing PrivacyVault...", "[WASM] Deriving MasterKeySet via Argon2id...", "[WASM] Preparing AEAD context (AES-256-GCM)..."]);
-    
+    setLogs(["[SWiSSSE] Initializing PrivacyVault...", "[SWiSSSE] Deriving MasterKeySet via Argon2id...", "[SWiSSSE] Preparing AEAD context (AES-256-GCM)..."]);
+
     try {
       const keywordList = keywords.split(',').map(k => k.trim().toLowerCase());
       const result = await vault.addDocument(docId, keywordList);
-      
+
       setLogs(prev => [
-        ...prev, 
-        `[WASM] add_document() completed in ${result.time_ms.toFixed(2)}ms`, 
+        ...prev,
+        `[SWiSSSE] add_document() completed in ${result.time_ms.toFixed(2)}ms`,
         `[SWiSSSE] Vol. Hiding: Wrote ${result.real_added} real, ${result.dummies_added} dummy entries.`,
-        `[WASM] Encrypted results persisted to IndexedDbStore.`
+        `[SWiSSSE] Encrypted results persisted to IndexedDbStore.`
       ]);
-      
+
       toast.success("Document Encrypted & Persisted", {
         description: `ID: ${docId}`,
       });
-      console.log(`[ROSE-SDK] add_document(${docId})`);
+      console.log(`[SWiSSSE] add_document(${docId})`);
       setDocId("");
       setKeywords("");
     } catch (e) {
