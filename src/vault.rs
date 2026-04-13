@@ -114,17 +114,20 @@ impl PrivacyVault {
         keyword: &str,
         doc_id:  Uuid,
         store:   &S,
-    ) -> Result<(), VaultError> {
+    ) -> Result<(usize, usize), VaultError> {
         let engine = UpdateEngine::new(&self.keys);
         let kh     = hash_keyword(keyword);
         let kw_st  = self.state.get_or_create(kh);
 
         let batch = engine.prepare_delete(keyword.as_bytes(), doc_id, kw_st)?;
 
+        let removes_count = batch.removes.len();
+        let adds_count = batch.adds.len();
+
         // Atomic: remove old tags, write new-epoch entries.
         store.atomic_update(batch.adds, batch.removes).await?;
 
-        Ok(())
+        Ok((removes_count, adds_count))
     }
 
     // ── Search ────────────────────────────────────────────────────────────────

@@ -25,16 +25,22 @@ export function Search() {
     setLogs(["[WASM] Generating RO(SE)² keyword trapdoor...", "[WASM] Padding search batch via SWiSSSE protocol..."]);
     
     try {
-      const resultsList = await vault.search(keyword);
-      setLogs(prev => [...prev, `[WASM] search() completed.`, `[WASM] Found ${resultsList.length} matched ciphertexts.`, "[WASM] Decryption successful."]);
+      const stats = await vault.search(keyword);
+      setLogs(prev => [
+        ...prev, 
+        `[WASM] search() completed in ${stats.time_ms.toFixed(2)}ms`, 
+        `[SWiSSSE] Vol. Hiding: Found ${stats.real_evaluated} matched ciphertexts.`, 
+        `[SWiSSSE] Evaluated and discarded ${stats.dummies_discarded} dummies.`,
+        "[WASM] Local Authenticated Decryption successful."
+      ]);
       
-      setResults(resultsList);
+      setResults(stats.results);
       setHasSearched(true);
       
       toast.success("Query Successful", {
-        description: `Retrieved ${resultsList.length} items from Vault.`,
+        description: `Retrieved ${stats.results.length} items from Vault.`,
       });
-      console.log(`[ROSE-SDK] search(${keyword}) ->`, resultsList);
+      console.log(`[ROSE-SDK] search(${keyword}) ->`, stats.results);
     } catch (e) {
       toast.error("WASM Search Error", { description: String(e) });
       console.error(e);

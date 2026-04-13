@@ -23,13 +23,15 @@ export function Delete() {
     setLogs(["[WASM] Starting Backward Security Type-II procedure...", "[WASM] Collecting tag addresses for old epoch..."]);
     
     try {
-      await vault.deleteDocument(docId, keyword);
+      const stats = await vault.deleteDocument(docId, keyword);
       
       setLogs(prev => [
         ...prev, 
+        `[WASM] delete_document() completed in ${stats.time_ms.toFixed(2)}ms`,
         `[WASM] Doc ${docId} evicted from state.`,
         `[WASM] Epoch bumped for keyword "${keyword}".`,
-        `[WASM] Surviving documentation re-encrypted.`,
+        `[WASM] Type-II Security: Orphaned/Removed ${stats.tags_removed} old tags.`,
+        `[WASM] Re-encrypted & Added ${stats.tags_added} surviving tags.`,
         "[WASM] Atomic update committed to IndexedDbStore."
       ]);
       

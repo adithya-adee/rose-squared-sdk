@@ -13,25 +13,50 @@ export const getVault = async (): Promise<WasmVault> => {
   return vaultInstance;
 };
 
+export interface AddStats {
+  real_added: number;
+  dummies_added: number;
+  time_ms: number;
+}
+
+export interface SearchStats {
+  results: string[];
+  real_evaluated: number;
+  dummies_discarded: number;
+  time_ms: number;
+}
+
+export interface DeleteStats {
+  tags_removed: number;
+  tags_added: number;
+  time_ms: number;
+}
+
 export const vault = {
-  addDocument: async (docId: string, keywords: string[]) => {
+  addDocument: async (docId: string, keywords: string[]): Promise<AddStats> => {
     const v = await getVault();
     const cleanKeywords = keywords.map(k => k.trim().toLowerCase());
-    await v.add_document(cleanKeywords, docId);
-    return true;
+    const t0 = performance.now();
+    const result: any = await v.add_document(cleanKeywords, docId);
+    const time_ms = performance.now() - t0;
+    return { ...result, time_ms };
   },
 
-  search: async (keyword: string) => {
+  search: async (keyword: string): Promise<SearchStats> => {
     const v = await getVault();
     const cleanKeyword = keyword.trim().toLowerCase();
-    const results = await v.search(cleanKeyword);
-    return results as string[];
+    const t0 = performance.now();
+    const result: any = await v.search(cleanKeyword);
+    const time_ms = performance.now() - t0;
+    return { ...result, time_ms };
   },
 
-  deleteDocument: async (docId: string, keyword: string) => {
+  deleteDocument: async (docId: string, keyword: string): Promise<DeleteStats> => {
     const v = await getVault();
     const cleanKeyword = keyword.trim().toLowerCase();
-    await v.delete_document(cleanKeyword, docId);
-    return true;
+    const t0 = performance.now();
+    const result: any = await v.delete_document(cleanKeyword, docId);
+    const time_ms = performance.now() - t0;
+    return { ...result, time_ms };
   }
 };

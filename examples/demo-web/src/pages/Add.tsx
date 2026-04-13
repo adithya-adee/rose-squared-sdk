@@ -33,9 +33,14 @@ export function Add() {
     
     try {
       const keywordList = keywords.split(',').map(k => k.trim().toLowerCase());
-      await vault.addDocument(docId, keywordList);
+      const result = await vault.addDocument(docId, keywordList);
       
-      setLogs(prev => [...prev, `[WASM] add_document() completed.`, `[WASM] Encrypted results persisted to IndexedDbStore.`, "Syncing ciphertexts..."]);
+      setLogs(prev => [
+        ...prev, 
+        `[WASM] add_document() completed in ${result.time_ms.toFixed(2)}ms`, 
+        `[SWiSSSE] Vol. Hiding: Wrote ${result.real_added} real, ${result.dummies_added} dummy entries.`,
+        `[WASM] Encrypted results persisted to IndexedDbStore.`
+      ]);
       
       toast.success("Document Encrypted & Persisted", {
         description: `ID: ${docId}`,
